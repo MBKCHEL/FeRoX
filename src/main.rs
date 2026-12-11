@@ -42,9 +42,6 @@ pub extern "C" fn _start() -> ! {
     } else {
         graphics::buffer_info();
         interrupts::init();
-        unsafe {
-            core::ptr::write_volatile(0x0000_1000_0000_0000 as *mut u64, 42)
-        }
         x86_64::instructions::interrupts::int3();
 
         kprint!("It did not crash!");
