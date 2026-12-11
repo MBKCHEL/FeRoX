@@ -1,5 +1,6 @@
 use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame};
 use crate::kprint;
+use crate::sprintln;
 use lazy_static::lazy_static;
 use core::arch::asm;
 
@@ -19,11 +20,11 @@ pub fn init() {
 extern "x86-interrupt" fn breakpoint_handler(
     stack_frame: InterruptStackFrame)
 {
-    kprint!("EXCEPTION: BREAKPOINT\n{:#?}", stack_frame);
+    sprintln!("EXCEPTION: BREAKPOINT\n{:#?}", stack_frame);
 }
 
 extern "x86-interrupt" fn double_fault_handler(stack_frame: InterruptStackFrame, error_code: u64) -> !{
-    kprint!("EXCEPTION: DOUBLE FAULT\n{:#?}", stack_frame);
+    sprintln!("EXCEPTION: DOUBLE FAULT\n{:#?}", stack_frame);
     loop {
         unsafe { asm!("hlt") };
     }

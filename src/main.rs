@@ -7,6 +7,7 @@ mod graphics;
 mod keyboard;
 mod scancode;
 mod interrupts;
+mod macros;
 
 use crate::keyboard::read_keyboard_scancode;
 use core::arch::asm;
@@ -34,19 +35,6 @@ impl Write for Serial {
         Ok(())
     }
 }
-
-macro_rules! sprint {
-    ($($arg:tt)*) => { _print(format_args!($($arg)*)) };
-}
-
-macro_rules! sprintln {
-    ($($arg:tt)*) => { $crate::_print(format_args!("{}\n", format_args!($($arg)*))) };
-}
-
-fn _print(args: core::fmt::Arguments) {
-    let _ = Serial.write_fmt(args);
-}
-
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
     if !BASE_REVISION.is_supported() {
@@ -54,6 +42,9 @@ pub extern "C" fn _start() -> ! {
     } else {
         graphics::buffer_info();
         interrupts::init();
+        unsafe {
+            core::ptr::write_volatile(0x0000_1000_0000_0000 as *mut u64, 42)
+        }
         x86_64::instructions::interrupts::int3();
 
         kprint!("It did not crash!");

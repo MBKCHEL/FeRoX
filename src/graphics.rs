@@ -1,20 +1,8 @@
 use limine::request::FramebufferRequest;
-use crate::console::{CONSOLE};
-use core::fmt::Write;
 
 pub static mut FB_GLOBAL: Option<Framebuffer> = None;
 #[used]
 static FMB_REQUEST: FramebufferRequest = FramebufferRequest::new();
-
-
-pub fn _kprint(args: core::fmt::Arguments) {
-    let _ = CONSOLE.lock().write_fmt(args);
-}
-
-#[macro_export]
-macro_rules! kprint {
-    ($($arg:tt)*) => { $crate::graphics::_kprint(format_args!("{}", format_args!($($arg)*))) };
-}
 
 pub struct Framebuffer {
     pub address: *mut u32,
